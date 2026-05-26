@@ -1,7 +1,9 @@
 ﻿from src.text_analyzer import (
     count_letter_frequency,
+    count_word_frequency,
     count_words,
     format_frequency_report,
+    get_most_frequent_words,
     get_text_input,
     normalize_text,
 )
@@ -17,25 +19,44 @@ def main() -> None:
     # Считаем количество слов в очищенном тексте.
     words_total = count_words(cleaned_text)
 
-    # Выполняем частотный анализ только по буквам.
+    # Выполняем частотный анализ букв и слов.
     letter_frequency = count_letter_frequency(cleaned_text)
+    word_frequency = count_word_frequency(cleaned_text)
 
-    # Преобразуем словарь в готовые строки для аккуратного вывода.
-    frequency_lines = format_frequency_report(letter_frequency)
+    # Определяем наиболее часто встречающиеся слова.
+    top_words = get_most_frequent_words(word_frequency)
 
     # Выводим основную информацию анализа.
-    print("\n=== Результаты анализа текста ===")
-    print(f"Нормализованный текст: {cleaned_text}")
+    print("\n" + "=" * 44)
+    print("ИТОГОВАЯ СТАТИСТИКА ТЕКСТА")
+    print("=" * 44)
+
+    # Для пустой строки показываем понятное сообщение и нулевые показатели.
+    if not cleaned_text:
+        print("Введена пустая строка.")
+    else:
+        print(f"Нормализованный текст: {cleaned_text}")
+
     print(f"Количество слов: {words_total}")
 
-    # Выводим статистику по буквам отдельным блоком.
-    print("\nЧастотный анализ букв:")
-    if not frequency_lines:
-        # Если букв в тексте нет, явно сообщаем об этом пользователю.
-        print("Буквы не найдены.")
+    # Выводим статистику по буквам.
+    print("\n" + "-" * 44)
+    for line in format_frequency_report(letter_frequency, "Частота букв:"):
+        print(line)
+
+    # Выводим статистику по словам.
+    print("\n" + "-" * 44)
+    for line in format_frequency_report(word_frequency, "Частота слов:"):
+        print(line)
+
+    # Выводим слова-лидеры по частоте.
+    print("\n" + "-" * 44)
+    print("Наиболее употребляемые слова:")
+    if not top_words:
+        print("Нет данных.")
     else:
-        for line in frequency_lines:
-            print(line)
+        for word, count in top_words:
+            print(f"{word}: {count}")
 
 
 if __name__ == "__main__":

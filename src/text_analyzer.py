@@ -17,6 +17,14 @@ def count_words(text: str) -> int:
     return len(text.split(" "))
 
 
+def _extract_words(text: str) -> list[str]:
+    # Небуквенно-цифровые символы заменяем пробелом, чтобы убрать пунктуацию.
+    cleaned_chars = [char.lower() if char.isalnum() else " " for char in text]
+
+    # Разбиваем по пробелам и убираем пустые элементы.
+    return "".join(cleaned_chars).split()
+
+
 def count_letter_frequency(text: str) -> dict[str, int]:
     # Словарь для накопления количества каждой буквы.
     frequency: dict[str, int] = {}
@@ -33,9 +41,44 @@ def count_letter_frequency(text: str) -> dict[str, int]:
     return frequency
 
 
-def format_frequency_report(frequency: dict[str, int]) -> list[str]:
-    # Для стабильного и удобного вывода сортируем по частоте и букве.
+def count_word_frequency(text: str) -> dict[str, int]:
+    # Получаем слова без пунктуации в нижнем регистре.
+    words = _extract_words(text)
+
+    # Считаем частоту каждого слова.
+    frequency: dict[str, int] = {}
+    for word in words:
+        frequency[word] = frequency.get(word, 0) + 1
+
+    return frequency
+
+
+def get_most_frequent_words(word_frequency: dict[str, int]) -> list[tuple[str, int]]:
+    # Для пустого словаря сразу возвращаем пустой результат.
+    if not word_frequency:
+        return []
+
+    # Находим максимальную частоту встречаемости слова.
+    top_count = max(word_frequency.values())
+
+    # Возвращаем все слова-лидеры, отсортированные по алфавиту.
+    leaders = [
+        (word, count) for word, count in word_frequency.items() if count == top_count
+    ]
+    return sorted(leaders, key=lambda item: item[0])
+
+
+def format_frequency_report(frequency: dict[str, int], title: str) -> list[str]:
+    # Для стабильного и удобного вывода сортируем по частоте и ключу.
     sorted_items = sorted(frequency.items(), key=lambda item: (-item[1], item[0]))
 
-    # Формируем строки отчета, которые затем удобно печатать в main.
-    return [f"'{letter}': {count}" for letter, count in sorted_items]
+    # Формируем компактный отчет с заголовком.
+    lines = [title]
+    if not sorted_items:
+        lines.append("Нет данных.")
+        return lines
+
+    for item, count in sorted_items:
+        lines.append(f"{item}: {count}")
+
+    return lines
